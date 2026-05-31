@@ -1,0 +1,9 @@
+@echo off
+echo Installing requirements...
+py -m pip install -r requirements.txt
+
+echo Downloading spaCy model...
+py -m pip install https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+
+echo Starting server...
+py -m uvicorn app:app --reload

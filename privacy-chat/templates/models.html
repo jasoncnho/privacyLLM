@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Model — Privacy Chat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0d0f14;
+            --surface: #161a22;
+            --surface2: #1e2330;
+            --border: #252c3a;
+            --border-hover: #3b4560;
+            --accent: #10a37f;
+            --accent-dim: #0d7a60;
+            --accent-glow: rgba(16,163,127,0.15);
+            --text: #e8eaf0;
+            --text-dim: #7a8499;
+            --text-muted: #4a5168;
+            --badge-free: rgba(16,163,127,0.18);
+            --badge-free-text: #10a37f;
+            --tag-bg: #1e2330;
+            --tag-text: #7a8499;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ─── Header ─────────────────────────────────────────────────── */
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 32px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(8px);
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text);
+        }
+        .logo-icon {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, #10a37f, #0d7a60);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            color: white;
+        }
+        .logo-text {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .back-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-glow);
+        }
+
+        /* ─── Page layout ────────────────────────────────────────────── */
+        .page-wrap {
+            max-width: 1100px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 40px 24px 80px;
+            flex: 1;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            letter-spacing: -0.02em;
+        }
+        .page-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            margin-bottom: 32px;
+        }
+
+        /* ─── Controls ───────────────────────────────────────────────── */
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .search-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 200px;
+        }
+        .search-icon {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+        #searchInput {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 12px 10px 38px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        #searchInput::placeholder { color: var(--text-muted); }
+        #searchInput:focus { border-color: var(--accent); }
+
+        .filter-select {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            outline: none;
+            appearance: none;
+            padding-right: 32px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a8499' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            transition: border-color 0.2s;
+        }
+        .filter-select:hover, .filter-select:focus { border-color: var(--accent); }
+        .filter-select option { background: var(--surface2); }
+
+        .results-count {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            padding: 10px 0;
+        }
+
+        /* ─── Currently selected banner ──────────────────────────────── */
+        #selectedBanner {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            background: var(--accent-glow);
+            border: 1px solid var(--accent);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 24px;
+            font-size: 0.88rem;
+        }
+        #selectedBanner .dot {
+            width: 8px; height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        #selectedBanner strong { color: var(--accent); }
+
+        /* ─── Model grid ─────────────────────────────────────────────── */
+        #modelGrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 14px;
+        }
+
+        .model-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .model-card:hover {
+            border-color: var(--border-hover);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            transform: translateY(-2px);
+        }
+        .model-card.selected {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px var(--accent), 0 4px 20px rgba(16,163,127,0.2);
+        }
+        .model-card.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 22px;
+            height: 22px;
+            background: var(--accent);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 22px;
+            text-align: center;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .star-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 0 4px;
+            transition: color 0.2s, transform 0.15s;
+            line-height: 1;
+        }
+        .star-btn:hover { color: #f59e0b; transform: scale(1.15); }
+        .star-btn.active { color: #f59e0b; }
+        .card-name {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text);
+            line-height: 1.3;
+            flex: 1;
+        }
+        .badge-free {
+            background: var(--badge-free);
+            color: var(--badge-free-text);
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 20px;
+            flex-shrink: 0;
+            letter-spacing: 0.03em;
+        }
+        .card-id {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-family: 'Courier New', monospace;
+        }
+        .card-desc {
+            font-size: 0.82rem;
+            color: var(--text-dim);
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 4px;
+        }
+        .tag {
+            background: var(--tag-bg);
+            border: 1px solid var(--border);
+            color: var(--tag-text);
+            font-size: 0.72rem;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+        .tag.modality { color: #818cf8; border-color: rgba(129,140,248,0.2); background: rgba(129,140,248,0.08); }
+        .tag.context { color: #f59e0b; border-color: rgba(245,158,11,0.2); background: rgba(245,158,11,0.08); }
+
+        .card-pricing {
+            font-size: 0.78rem;
+            color: var(--text-dim);
+            display: flex;
+            gap: 14px;
+        }
+        .card-pricing span { display: flex; align-items: center; gap: 4px; }
+        .price-label { color: var(--text-muted); }
+
+        /* ─── Loading / Empty states ─────────────────────────────────── */
+        .state-box {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--text-muted);
+            grid-column: 1/-1;
+        }
+        .state-box .state-icon { font-size: 3rem; margin-bottom: 16px; }
+        .state-box p { font-size: 0.95rem; }
+
+        .spinner {
+            display: inline-block;
+            width: 40px; height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 16px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ─── Confirm button ─────────────────────────────────────────── */
+        #confirmBar {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0; right: 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 16px 24px;
+            justify-content: center;
+            gap: 12px;
+            z-index: 200;
+        }
+        #confirmBar.visible { display: flex; }
+        #confirmBtn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+        }
+        #confirmBtn:hover { background: var(--accent-dim); transform: translateY(-1px); }
+        #confirmLabel { font-size: 0.88rem; color: var(--text-dim); align-self: center; }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="/" class="logo">
+        <div class="logo-icon">P</div>
+        <span class="logo-text">Privacy Chat</span>
+    </a>
+    <a href="/" class="back-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        Back to Chat
+    </a>
+</header>
+
+<div class="page-wrap">
+    <h1 class="page-title">Choose a Model</h1>
+    <p class="page-subtitle">Select which OpenRouter model will be used for your conversations. Models marked <strong style="color:var(--badge-free-text)">FREE</strong> incur no cost.</p>
+
+    <div id="selectedBanner">
+        <div class="dot"></div>
+        <span>Currently using: <strong id="currentModelLabel">—</strong></span>
+    </div>
+
+    <div class="controls">
+        <div class="search-wrap">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="searchInput" type="text" placeholder="Search models by name or provider…">
+        </div>
+        <select id="filterModality" class="filter-select">
+            <option value="">All modalities</option>
+            <option value="text">Text only</option>
+            <option value="image">Accepts images</option>
+            <option value="audio">Accepts audio</option>
+            <option value="video">Accepts video</option>
+        </select>
+        <select id="filterPrice" class="filter-select">
+            <option value="">All pricing</option>
+            <option value="free">Free only</option>
+            <option value="paid">Paid only</option>
+        </select>
+        <span class="results-count" id="resultsCount">Loading…</span>
+    </div>
+
+    <div id="modelGrid">
+        <div class="state-box">
+            <div class="spinner"></div>
+            <p>Fetching models from OpenRouter…</p>
+        </div>
+    </div>
+</div>
+
+<div id="confirmBar">
+    <span id="confirmLabel">No model selected</span>
+    <button id="confirmBtn">Use This Model →</button>
+</div>
+
+<script>
+const STORAGE_KEY = 'privacy_chat_model';
+const FAV_STORAGE_KEY = 'privacy_chat_favorites';
+let allModels = [];
+let pendingModel = null;
+
+const grid = document.getElementById('modelGrid');
+const searchInput = document.getElementById('searchInput');
+const filterModality = document.getElementById('filterModality');
+const filterPrice = document.getElementById('filterPrice');
+const resultsCount = document.getElementById('resultsCount');
+const confirmBar = document.getElementById('confirmBar');
+const confirmBtn = document.getElementById('confirmBtn');
+const confirmLabel = document.getElementById('confirmLabel');
+const selectedBanner = document.getElementById('selectedBanner');
+const currentModelLabel = document.getElementById('currentModelLabel');
+
+// Show current selection
+const savedModel = localStorage.getItem(STORAGE_KEY);
+if (savedModel) {
+    try {
+        const m = JSON.parse(savedModel);
+        selectedBanner.style.display = 'flex';
+        currentModelLabel.textContent = m.name || m.id;
+    } catch(e) {}
+}
+
+// ─── Fetch models ──────────────────────────────────────────────────────────
+async function fetchModels() {
+    try {
+        const res = await fetch('/api/models');
+        const data = await res.json();
+        allModels = data.models || [];
+        renderGrid(allModels);
+    } catch (err) {
+        grid.innerHTML = `<div class="state-box"><div class="state-icon">⚠️</div><p>Failed to load models: ${err.message}</p></div>`;
+        resultsCount.textContent = '';
+    }
+}
+
+// ─── Format numbers ────────────────────────────────────────────────────────
+function fmtPrice(p) {
+    const n = parseFloat(p);
+    if (n === 0) return 'Free';
+    if (n < 0.000001) return `$${(n * 1e6).toFixed(3)}µ/tok`;
+    return `$${(n * 1e6).toFixed(2)}µ/tok`;
+}
+
+function fmtContext(n) {
+    if (!n) return '—';
+    if (n >= 1000000) return `${(n/1000000).toFixed(1)}M ctx`;
+    if (n >= 1000) return `${Math.round(n/1000)}K ctx`;
+    return `${n} ctx`;
+}
+
+function isFree(model) {
+    return parseFloat(model.pricing?.prompt || 1) === 0 && parseFloat(model.pricing?.completion || 1) === 0;
+}
+
+function getFavorites() {
+    try { return JSON.parse(localStorage.getItem(FAV_STORAGE_KEY)) || []; }
+    catch(e) { return []; }
+}
+
+function toggleFavorite(id, e) {
+    e.stopPropagation();
+    let favs = getFavorites();
+    if (favs.includes(id)) {
+        favs = favs.filter(x => x !== id);
+    } else {
+        favs.push(id);
+    }
+    localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(favs));
+    applyFilters();
+}
+
+// ─── Card rendering ────────────────────────────────────────────────────────
+function makeCard(model) {
+    const card = document.createElement('div');
+    card.className = 'model-card';
+    card.dataset.id = model.id;
+
+    const free = isFree(model);
+    const inputModes = model.architecture?.input_modalities || [];
+    const modalityStr = inputModes.join('+');
+
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+        try {
+            const m = JSON.parse(saved);
+            if (m.id === model.id) card.classList.add('selected');
+        } catch(e) {}
+    }
+
+    const favs = getFavorites();
+    const isFav = favs.includes(model.id);
+
+    card.innerHTML = `
+        <div class="card-header">
+            <div class="card-name">${escHtml(model.name)}</div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+                ${free ? '<span class="badge-free">FREE</span>' : ''}
+                <button class="star-btn ${isFav ? 'active' : ''}" title="Favorite">★</button>
+            </div>
+        </div>
+        <div class="card-id">${escHtml(model.id)}</div>
+        ${model.description ? `<div class="card-desc">${escHtml(model.description)}</div>` : ''}
+        <div class="card-meta">
+            ${inputModes.length ? `<span class="tag modality">${escHtml(modalityStr)}</span>` : ''}
+            ${model.context_length ? `<span class="tag context">${fmtContext(model.context_length)}</span>` : ''}
+        </div>
+        ${!free ? `<div class="card-pricing">
+            <span><span class="price-label">In:</span> ${fmtPrice(model.pricing?.prompt)}</span>
+            <span><span class="price-label">Out:</span> ${fmtPrice(model.pricing?.completion)}</span>
+        </div>` : ''}
+    `;
+
+    const starBtn = card.querySelector('.star-btn');
+    if (starBtn) {
+        starBtn.addEventListener('click', (e) => toggleFavorite(model.id, e));
+    }
+
+    card.addEventListener('click', () => selectCard(model, card));
+    return card;
+}
+
+function escHtml(str) {
+    if (!str) return '';
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function selectCard(model, card) {
+    // Deselect previous
+    document.querySelectorAll('.model-card.selected').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    pendingModel = model;
+
+    // Update confirm bar
+    confirmLabel.textContent = model.name;
+    confirmBar.classList.add('visible');
+}
+
+// ─── Render & filter ───────────────────────────────────────────────────────
+function renderGrid(models) {
+    if (!models.length) {
+        grid.innerHTML = '<div class="state-box"><div class="state-icon">🔍</div><p>No models match your filters.</p></div>';
+        resultsCount.textContent = '0 models';
+        return;
+    }
+    resultsCount.textContent = `${models.length} model${models.length === 1 ? '' : 's'}`;
+    grid.innerHTML = '';
+    models.forEach(m => grid.appendChild(makeCard(m)));
+}
+
+function applyFilters() {
+    const q = searchInput.value.toLowerCase();
+    const mod = filterModality.value;
+    const price = filterPrice.value;
+
+    const filtered = allModels.filter(m => {
+        if (q && !m.name.toLowerCase().includes(q) && !m.id.toLowerCase().includes(q)) return false;
+        if (mod) {
+            const inputs = m.architecture?.input_modalities || [];
+            if (!inputs.includes(mod)) return false;
+        }
+        if (price === 'free' && !isFree(m)) return false;
+        if (price === 'paid' && isFree(m)) return false;
+        return true;
+    });
+
+    const favs = getFavorites();
+    filtered.sort((a, b) => {
+        const aFav = favs.includes(a.id);
+        const bFav = favs.includes(b.id);
+        if (aFav && !bFav) return -1;
+        if (!aFav && bFav) return 1;
+        return 0;
+    });
+
+    renderGrid(filtered);
+}
+
+searchInput.addEventListener('input', applyFilters);
+filterModality.addEventListener('change', applyFilters);
+filterPrice.addEventListener('change', applyFilters);
+
+// ─── Confirm selection ─────────────────────────────────────────────────────
+confirmBtn.addEventListener('click', () => {
+    if (!pendingModel) return;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ id: pendingModel.id, name: pendingModel.name }));
+    window.location.href = '/';
+});
+
+fetchModels();
+</script>
+</body>
+</html>
